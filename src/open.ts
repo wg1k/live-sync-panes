@@ -12,6 +12,11 @@
 // -- for live-sync that means two overlays both relaying keystrokes into
 // the same targets at once. So: if this entrypoint's pane is already open
 // in the current tab, close it instead of opening a duplicate.
+//
+// The two entrypoints are also mutually exclusive: broadcast and live-sync
+// open onto the same targets and typing into the wrong one is exactly the
+// kind of mistake this plugin should make impossible, not just unlikely.
+// Opening either one closes the other first if it's open.
 
 import { spawnSync } from "node:child_process";
 import { HERDR_BIN, listPanes, resolveTargetTabId, resolveTargets, runHerdr, SELF_PANE_ID } from "./lib.ts";
@@ -45,17 +50,26 @@ try {
 }
 
 const tabId = resolveTargetTabId(panes, { tabIdHint: process.env.HERDR_TAB_ID, selfPaneId: SELF_PANE_ID });
-const existing = tabId
-  ? resolveTargets(panes, tabId).find((p) => p.label === PANE_TITLE[requested])
-  : undefined;
+const tabPanes = tabId ? resolveTargets(panes, tabId) : [];
 
-if (existing) {
-  const res = runHerdr(["pane", "close", existing.pane_id]);
+function closePane(paneId: string): void {
+  const res = runHerdr(["pane", "close", paneId]);
   if (res.error || res.status !== 0) {
     console.error(`live-sync-panes: failed to close existing pane: ${res.error?.message ?? res.stderr.trim()}`);
     process.exit(1);
   }
+}
+
+const existingSame = tabPanes.find((p) => p.label === PANE_TITLE[requested]);
+if (existingSame) {
+  closePane(existingSame.pane_id);
   process.exit(0);
+}
+
+const other: Entrypoint = requested === "live" ? "prompt" : "live";
+const existingOther = tabPanes.find((p) => p.label === PANE_TITLE[other]);
+if (existingOther) {
+  closePane(existingOther.pane_id);
 }
 
 const res = spawnSync(
