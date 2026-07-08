@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Live keystroke sync: everything typed into this overlay is relayed to
 // every sibling pane in the tab as it's typed, tmux `synchronize-panes`
-// style — including Enter, Ctrl-C, arrow keys, etc.
+// style, including Enter, Ctrl-C, arrow keys, etc.
 //
 // Herdr's plugin API has no key-input hook on existing panes (there is no
 // way to intercept keystrokes typed into a pane that already exists), so
@@ -64,7 +64,7 @@ async function main(): Promise<void> {
 
   // With placement=split, target panes sit right next to this one, so
   // there's no need to also print each one as text here.
-  console.log(`LIVE SYNC — typing here mirrors to ${targets.length} pane(s) in tab ${tabId}.`);
+  console.log(`LIVE SYNC: typing here mirrors to ${targets.length} pane(s) in tab ${tabId}.`);
   console.log("Press Ctrl-] to stop syncing and close.\n");
 
   process.stdin.setRawMode(true);

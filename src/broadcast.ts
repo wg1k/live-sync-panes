@@ -48,7 +48,7 @@ async function main(): Promise<void> {
 
   // With placement=split, target panes sit right next to this prompt, so
   // there's no need to also print a per-pane text listing here.
-  const command = (await prompt(`Broadcast to ${targets.length} pane(s) in tab ${tabId} — command: `)).trim();
+  const command = (await prompt(`Broadcast to ${targets.length} pane(s) in tab ${tabId}, command: `)).trim();
   if (!command) {
     console.log("No command entered. Nothing broadcast.");
     return;

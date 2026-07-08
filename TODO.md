@@ -7,16 +7,16 @@ properly versioned, publicly installable plugin.
 
 - [ ] Adopt [Semantic Versioning](https://semver.org/) for real: `package.json`
       and `herdr-plugin.toml` `version` must always match (currently `1.0.0` in
-      both — keep them in lockstep on every bump, or write a one-line script
+      both, keep them in lockstep on every bump, or write a one-line script
       that bumps both together so they can't drift).
 - [ ] Add a `CHANGELOG.md` (Keep a Changelog format). Backfill entries for the
       commits so far (the git log already has good conventional-commit
       messages to draw from).
 - [ ] Bump policy is now mandatory, not just decided: contributors must use
       Conventional Commits (`CONTRIBUTING.md`) so the bump can be derived
-      from commit types since the last tag (`fix:` -> patch, `feat:` ->
-      minor, `feat!:`/`BREAKING CHANGE:` -> major) instead of a human
-      re-deciding it by memory every release.
+      from commit types since the last tag (`fix:` bumps patch, `feat:`
+      bumps minor, `feat!:`/`BREAKING CHANGE:` bumps major) instead of a
+      human re-deciding it by memory every release.
 - [x] Enforced in CI: `.github/workflows/commitlint.yml` runs commitlint
       against every commit in a PR's range on `pull_request`, so a
       wrongly-typed commit is caught before merge.
@@ -31,20 +31,20 @@ properly versioned, publicly installable plugin.
       from it.
 - [ ] Consider a lightweight release script/`justfile`/npm script that: bumps
       both version fields, updates `CHANGELOG.md`'s `Unreleased` section into a
-      dated entry, tags, and pushes — so a release is one command, not a
+      dated entry, tags, and pushes. That way a release is one command, not a
       five-step manual ritual prone to forgetting a step.
 
 ## CI
 
 - [ ] `.github/workflows/test.yml` already runs typecheck + tests on Node
-      23.6/24 for push/PR — add a status badge to `README.md` once pushed.
+      23.6/24 for push/PR. Add a status badge to `README.md` once pushed.
 - [ ] Consider a separate release workflow that runs on tag push (`on: push:
       tags: ['v*']`) to auto-create the GitHub Release from `CHANGELOG.md`.
 
 ## Distribution
 
 - [ ] Repo is git-installed (`herdr plugin install owner/repo`), not published
-      to a package registry — Herdr has no npm-equivalent central registry, so
+      to a package registry. Herdr has no npm-equivalent central registry, so
       there's nothing to "publish" beyond the GitHub repo itself existing and
       being public.
 - [ ] Add the `herdr-plugin` GitHub topic once public, for discoverability
@@ -54,7 +54,7 @@ properly versioned, publicly installable plugin.
       Herdr ecosystem guide) once stable, for visibility beyond organic
       search.
 - [ ] Optional: submit to Herdr's own plugin marketplace
-      (`herdr.dev/plugins/`) if/when that has a submission process — check
+      (`herdr.dev/plugins/`) if/when that has a submission process. Check
       `herdr.dev/docs/plugins/` for whether one exists yet.
 
 ## Before going public (private -> public repo)
@@ -75,6 +75,6 @@ properly versioned, publicly installable plugin.
       very narrow terminals where even the enforced minimum feels large?
 - [ ] Bun compatibility is implemented (`bin/run` auto-detects it) but never
       verified against a real Bun install (none available in the dev
-      environment this was built in) — worth a real smoke test on a machine
+      environment this was built in). Worth a real smoke test on a machine
       that has Bun before calling Bun support fully proven, not just
       plausible.

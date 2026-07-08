@@ -46,7 +46,7 @@ export function runHerdr(args: string[], spawn: SpawnFn = defaultSpawn): HerdrRe
   };
 }
 
-/** Parse the JSON payload of `herdr pane list` into an array of panes. Pure — no IO. */
+/** Parse the JSON payload of `herdr pane list` into an array of panes. Pure, no IO. */
 export function parsePaneListPayload(stdout: string): Pane[] {
   let parsed: unknown;
   try {
@@ -83,7 +83,7 @@ export interface TargetTabHint {
 
 /**
  * Decide which tab to target: prefer an explicit hint, then this pane's own
- * tab, then whichever pane is currently focused. Pure — no env access.
+ * tab, then whichever pane is currently focused. Pure, no env access.
  */
 export function resolveTargetTabId(panes: Pane[], hint: TargetTabHint = {}): string | null {
   if (hint.tabIdHint) return hint.tabIdHint;
