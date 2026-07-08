@@ -99,6 +99,26 @@ herdr pane split --current --direction right
 herdr pane split --current --direction down
 ```
 
+### Broadcast vs. live sync — when to use which
+
+Live sync relays *every* keystroke, so it's tempting to wonder why broadcast
+exists at all. They solve different problems:
+
+- **Broadcast** validates before it sends anything. You edit the command
+  locally (backspace, retype, whatever) and only the final, complete line
+  ever reaches the target panes, submitted as one atomic command. A typo
+  you correct before pressing Enter never touches any target pane.
+- **Live sync** relays raw input with no buffering or undo — every
+  keystroke, including a mistaken one, lands on every target pane
+  immediately. That's required for genuinely interactive things (`vim`,
+  `git rebase -i`, a REPL, answering an interactive prompt), where
+  line-at-a-time dispatch can't work at all — but it also means there's no
+  safety net for a typo.
+
+Rule of thumb: reach for **broadcast** when it's "run this exact command
+everywhere," and **live sync** when it's "drive an interactive program the
+same way in multiple places."
+
 ### Broadcast (one-shot)
 
 Open with **`prefix+a`**, or manually:
@@ -137,12 +157,26 @@ LIVE SYNC — typing here mirrors to 2 pane(s) in tab w2:t1.
 Press Ctrl-] to stop syncing and close.
 ```
 
+> **Why this pane can't be hidden or auto-sized smaller:** Herdr's plugin
+> API (v1) has no headless/hidden pane concept — every plugin pane is a
+> visible tile, and `plugin pane open` has no ratio/size option (only the
+> unrelated `herdr pane split` does). A follow-up resize call could shrink
+> it after opening, but that call would be touching your live pane layout
+> unattended, which is exactly the kind of automated layout manipulation
+> that should not happen without you driving it. If you want it smaller,
+> resize it yourself with Herdr's own resize mode (`prefix+r`, arrow keys)
+> — that's you controlling your layout, not this plugin doing it for you.
+
 Every target pane is badged **"⇄ live-sync"** in Herdr's own UI for the
-duration of the session, cleared automatically when you stop.
+duration of the session, cleared automatically when you stop. Press
+**`prefix+y` again** to stop (it's a toggle, same as pressing it to start —
+no need to reach for Ctrl-]), or **Ctrl-]** directly from inside the pane.
 
 Everything you type from here on — including Enter and Ctrl-C — is relayed
 to every target pane as you type it, same as tmux's `synchronize-panes`.
-Press **Ctrl-]** to stop and close the pane.
+This pane does **not** echo what you type: watch the target panes
+themselves to see it land, which is also why nothing here should ever
+change size mid-session.
 
 ## How it works
 

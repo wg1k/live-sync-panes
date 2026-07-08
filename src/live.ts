@@ -35,15 +35,16 @@ const BADGE_HEARTBEAT_MS = 5_000;
 const END_BYTE = 0x1d;
 
 function relayChunk(chunk: Buffer, targets: Pane[]): void {
+  // No local echo: what you type shows up on the target panes themselves,
+  // which is the whole point of watching them. Echoing it here too, in a
+  // pane with no real shell/line-editor of its own, only fought raw mode
+  // (backspace didn't erase, Enter returned to column 1 over old text).
   const text = chunk.toString("utf8");
-  // Local echo: this overlay has no shell of its own, so raw mode would
-  // otherwise show nothing as you type.
-  process.stdout.write(text);
   for (const p of targets) {
     const res = runHerdr(["pane", "send-text", p.pane_id, text]);
     if (res.error || res.status !== 0) {
       const reason = res.error ? res.error.message : res.stderr.trim();
-      process.stdout.write(`\n[sync: failed to reach ${p.pane_id}: ${reason}]\n`);
+      process.stdout.write(`[sync: failed to reach ${p.pane_id}: ${reason}]\r\n`);
     }
   }
 }
