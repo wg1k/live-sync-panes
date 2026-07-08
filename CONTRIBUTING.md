@@ -28,6 +28,35 @@ npm test             # node --test — must pass
 
 Both also run in CI (`.github/workflows/test.yml`) against Node 23.6 and 24.
 
+## Commit messages: Conventional Commits, required
+
+All commits (and PR titles, if squash-merged) must follow
+[Conventional Commits](https://www.conventionalcommits.org/):
+
+```
+<type>[optional scope]: <description>
+
+[optional body]
+
+[optional footer(s)]
+```
+
+This isn't a style preference: [TODO.md](./TODO.md)'s versioning plan bumps
+`package.json`/`herdr-plugin.toml` by deriving the next semver bump from
+commit types since the last tag, so a wrongly-typed commit produces a wrong
+version bump automatically, not just a messy log.
+
+- `fix:` -> patch bump
+- `feat:` -> minor bump
+- `feat!:`, `fix!:`, or a `BREAKING CHANGE:` footer -> major bump
+- `docs:`, `test:`, `ci:`, `chore:`, `refactor:`, `style:`, `perf:`,
+  `build:`, `revert:` -> no release bump on their own
+
+If a commit doesn't clearly fit one type (e.g. a fix that also happens to
+add a test), pick the type that matches the *user-visible* effect — `fix:`
+if it changes behavior, `test:` only if it's test-only with no behavior
+change.
+
 ## Code style
 
 - No external runtime dependencies. If a change seems to need one, raise it

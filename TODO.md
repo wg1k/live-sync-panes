@@ -12,10 +12,14 @@ properly versioned, publicly installable plugin.
 - [ ] Add a `CHANGELOG.md` (Keep a Changelog format). Backfill entries for the
       commits so far (the git log already has good conventional-commit
       messages to draw from).
-- [ ] Decide the bump policy up front: a bug fix in `src/lib.ts` is `patch`; a
-      new keybinding/action or behavior change (like the mutual-exclusivity or
-      auto-shrink additions) is `minor`; a breaking manifest/config change
-      (e.g. renaming an action id, dropping Node<23.6 support) is `major`.
+- [ ] Bump policy is now mandatory, not just decided: contributors must use
+      Conventional Commits (`CONTRIBUTING.md`) so the bump can be derived
+      from commit types since the last tag (`fix:` -> patch, `feat:` ->
+      minor, `feat!:`/`BREAKING CHANGE:` -> major) instead of a human
+      re-deciding it by memory every release.
+- [ ] Consider enforcing this in CI (e.g. a commitlint job on PRs) once
+      there are outside contributors, so a wrongly-typed commit is caught
+      before merge rather than silently producing a wrong version bump.
 
 ## Releases and tagging
 
