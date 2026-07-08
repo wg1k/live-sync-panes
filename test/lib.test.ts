@@ -2,7 +2,6 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   clearPaneStatus,
-  formatPaneLabel,
   listPanes,
   METADATA_SOURCE,
   parsePaneListPayload,
@@ -58,14 +57,6 @@ test("resolveTargets keeps only same-tab panes, excluding self", () => {
 test("resolveTargets returns everyone in the tab when selfPaneId is null", () => {
   const targets = resolveTargets([paneA, paneB, paneOtherTab], "wN:t1", null);
   assert.deepEqual(targets, [paneA, paneB]);
-});
-
-test("formatPaneLabel includes cwd when present", () => {
-  assert.equal(formatPaneLabel(paneA), "  wN:p1  (/a)");
-});
-
-test("formatPaneLabel omits the parens when cwd is missing", () => {
-  assert.equal(formatPaneLabel({ pane_id: "wN:p9", tab_id: "wN:t1" }), "  wN:p9");
 });
 
 test("setPaneStatus builds a report-metadata command with --source and --custom-status", () => {

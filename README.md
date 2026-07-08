@@ -107,20 +107,19 @@ Open with **`prefix+a`**, or manually:
 herdr plugin action invoke live-sync-panes.broadcast
 ```
 
-```
-Broadcast to 2 pane(s) in tab w2:t1:
-  w2:p1  (/Users/you/project-a)
-  w2:p2  (/Users/you/project-b)
+This opens as a **split** alongside your existing panes (not a full-screen
+overlay), so you can see them the whole time:
 
-Command to run in all panes:
+```
+Broadcast to 2 pane(s) in tab w2:t1 — command:
 ```
 
-Type a command and press Enter — it runs in every listed pane at once. Press
+The target panes are badged **"○ target"** for the duration of the prompt.
+Type a command and press Enter — it runs in every one of them at once. Press
 Enter again on an empty prompt to close without doing anything.
 
-Each pane that ran the command successfully gets a **"→ broadcast" badge** in
-Herdr's own UI (its border/tab, not printed terminal text) that clears itself
-after ~2.5s.
+Each pane flashes **"→ broadcast"** (success) or **"✗ failed"** in Herdr's
+own UI — not printed terminal text — clearing itself after ~2.5s.
 
 ### Live sync (continuous)
 
@@ -130,20 +129,20 @@ Open with **`prefix+y`**, or manually:
 herdr plugin action invoke live-sync-panes.sync
 ```
 
-```
-LIVE SYNC — typing here mirrors to 2 pane(s) in tab w2:t1:
-  w2:p1  (/Users/you/project-a)
-  w2:p2  (/Users/you/project-b)
+This opens as a **split** alongside your existing panes, so you can watch
+them react as you type:
 
+```
+LIVE SYNC — typing here mirrors to 2 pane(s) in tab w2:t1.
 Press Ctrl-] to stop syncing and close.
 ```
 
-Everything you type from here on — including Enter and Ctrl-C — is relayed
-to every listed pane as you type it, same as tmux's `synchronize-panes`.
-Press **Ctrl-]** to stop and close the overlay.
+Every target pane is badged **"⇄ live-sync"** in Herdr's own UI for the
+duration of the session, cleared automatically when you stop.
 
-Every target pane also gets an **"⇄ live-sync" badge** in Herdr's own UI for
-the duration of the session, cleared automatically when you stop.
+Everything you type from here on — including Enter and Ctrl-C — is relayed
+to every target pane as you type it, same as tmux's `synchronize-panes`.
+Press **Ctrl-]** to stop and close the pane.
 
 ## How it works
 

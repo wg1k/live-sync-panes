@@ -7,7 +7,7 @@
 
 import readline from "node:readline";
 import {
-  formatPaneLabel,
+  clearPaneStatus,
   listPanes,
   resolveTargetTabId,
   resolveTargets,
@@ -19,6 +19,14 @@ import {
 // Auto-clearing flash badge, milliseconds. No need to track/clear it
 // ourselves since this is a one-shot action, not a session.
 const BROADCAST_BADGE_TTL_MS = 2500;
+
+// Herdr can force-close this pane directly (e.g. prefix+x), which kills the
+// process with SIGKILL -- not interceptable by any process, in any
+// language, so there's no handler that can guarantee a clean badge clear.
+// The "○ target" badge below therefore always carries a TTL as a safety
+// net: worst case (force-closed mid-prompt) it disappears on its own
+// instead of lingering forever.
+const TARGET_BADGE_TTL_MS = 60_000;
 
 function prompt(question: string): Promise<string> {
   const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
@@ -58,13 +66,16 @@ async function main(): Promise<void> {
     return;
   }
 
-  console.log(`Broadcast to ${targets.length} pane(s) in tab ${tabId}:`);
-  for (const p of targets) console.log(formatPaneLabel(p));
-  console.log("");
+  // With placement=split, target panes sit right next to this prompt, so
+  // badge them instead of printing a redundant text listing here. Every exit
+  // path below replaces this with a fresh (also TTL'd) flash, except the
+  // no-command-entered abort, which clears it directly.
+  for (const p of targets) setPaneStatus(p.pane_id, "○ target", TARGET_BADGE_TTL_MS);
 
-  const command = (await prompt("Command to run in all panes: ")).trim();
+  const command = (await prompt(`Broadcast to ${targets.length} pane(s) in tab ${tabId} — command: `)).trim();
   if (!command) {
     console.log("No command entered. Nothing broadcast.");
+    for (const p of targets) clearPaneStatus(p.pane_id);
     return;
   }
 
@@ -75,14 +86,13 @@ async function main(): Promise<void> {
     if (res.error || res.status !== 0) {
       const reason = res.error ? res.error.message : res.stderr.trim() || `exit ${res.status}`;
       failures.push({ paneId: p.pane_id, reason });
+      setPaneStatus(p.pane_id, "✗ failed", BROADCAST_BADGE_TTL_MS);
     } else {
       ok += 1;
-      // Flash a badge in Herdr's UI on the pane itself; self-clears via TTL.
       setPaneStatus(p.pane_id, "→ broadcast", BROADCAST_BADGE_TTL_MS);
     }
   }
 
-  console.log("");
   console.log(`Ran in ${ok}/${targets.length} pane(s).`);
   if (failures.length > 0) {
     console.log("Failures:");

@@ -5,22 +5,27 @@ min_herdr_version = "0.7.0"
 description = "Broadcast a command, or live-sync keystrokes, to every pane in the current tab"
 platforms = ["macos", "linux"]
 
-# Overlay pane that prompts for a command and runs it in every sibling pane.
-# It runs interactively on a real TTY so the command can be typed.
+# Pane that prompts for a command and runs it in every sibling pane. Runs
+# interactively on a real TTY so the command can be typed.
+# placement = "split" (not "overlay", which zooms and hides every sibling --
+# useless when the whole point is acting on those siblings). open.ts always
+# passes --placement/--direction explicitly, so this manifest value is only
+# the fallback for any other invocation path.
 # bin/run picks Bun if it's on PATH, else Node >= 23.6 -- both run .ts files
 # directly (no build step). Override with LIVE_SYNC_PANES_RUNTIME=node|bun.
 [[panes]]
 id = "prompt"
 title = "Broadcast command to panes"
-placement = "overlay"
+placement = "split"
 command = ["./bin/run", "src/broadcast.ts"]
 
-# Overlay pane that mirrors every keystroke typed into it, live, to every
-# sibling pane -- this is the tmux `synchronize-panes` equivalent.
+# Pane that mirrors every keystroke typed into it, live, to every sibling
+# pane -- this is the tmux `synchronize-panes` equivalent. Also split, not
+# overlay, for the same reason as above.
 [[panes]]
 id = "live"
 title = "Live-sync keystrokes to panes"
-placement = "overlay"
+placement = "split"
 command = ["./bin/run", "src/live.ts"]
 
 # Actions open their overlay pane above. Keybindings can only target actions

@@ -98,11 +98,6 @@ export function resolveTargets(panes: Pane[], tabId: string, selfPaneId: string 
   return panes.filter((p) => p.tab_id === tabId && p.pane_id !== selfPaneId);
 }
 
-/** Human-readable one-line label for a pane, e.g. "  wN:p2  (/tmp)". */
-export function formatPaneLabel(pane: Pane): string {
-  return pane.cwd ? `  ${pane.pane_id}  (${pane.cwd})` : `  ${pane.pane_id}`;
-}
-
 /**
  * Source id this plugin reports metadata under. `herdr pane report-metadata`
  * requires --source so multiple plugins/agents can each own their own badge

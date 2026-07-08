@@ -27,7 +27,23 @@ if (!isEntrypoint(requested)) {
 
 const res = spawnSync(
   HERDR_BIN,
-  ["plugin", "pane", "open", "--plugin", "live-sync-panes", "--entrypoint", requested, "--placement", "overlay"],
+  [
+    "plugin",
+    "pane",
+    "open",
+    "--plugin",
+    "live-sync-panes",
+    "--entrypoint",
+    requested,
+    // "overlay" (the manifest default) zooms and hides every sibling pane --
+    // useless for a plugin whose whole point is acting on those siblings.
+    // "split" opens alongside them instead, so you can see what you're
+    // broadcasting/syncing to while you do it.
+    "--placement",
+    "split",
+    "--direction",
+    "right",
+  ],
   { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
 );
 
