@@ -13,6 +13,8 @@ export interface Pane {
   tab_id: string;
   cwd?: string;
   focused?: boolean;
+  /** Set when the pane was opened via `plugin.pane.open`; matches its manifest `title`. */
+  label?: string;
 }
 
 export interface HerdrResult {
