@@ -1,0 +1,163 @@
+# live-sync-panes
+
+A [Herdr](https://herdr.dev) plugin with two modes for acting across every
+pane in a tab at once:
+
+- **Broadcast** (`prefix+a`) — type a command once, it runs in every other
+  pane in the tab.
+- **Live sync** (`prefix+y`) — a dedicated overlay that mirrors every
+  keystroke you type into it, live, to every sibling pane — the tmux
+  `synchronize-panes` experience (Enter, Ctrl-C, arrow keys, all relayed as
+  you type).
+
+> **Why a dedicated pane instead of hooking an existing one:** Herdr's plugin
+> API has no key-input hook — there's no way to intercept keystrokes typed
+> into a pane that already exists. Live sync works around that by giving you
+> a companion pane to type into instead, which fans every keystroke out via
+> `herdr pane send-text` as it arrives.
+
+## Requirements
+
+- Herdr **>= 0.7.0** (the `herdr plugin` command must exist).
+- Node.js **>= 23.6** on `PATH`. The plugin's TypeScript sources
+  (`src/*.ts`) run directly — Node strips the types itself at startup, no
+  build step or bundler. Zero runtime dependencies.
+
+Check your version:
+
+```bash
+herdr --version
+node --version
+```
+
+## Install
+
+### Local development
+
+```bash
+herdr plugin link /path/to/live-sync-panes
+herdr plugin list          # confirm "live-sync-panes" is registered
+```
+
+With a link, edits to `src/*.ts` take effect on the next run (no re-link
+needed). After editing `herdr-plugin.toml`, run `herdr plugin link` again to
+re-read the manifest.
+
+### From GitHub
+
+```bash
+herdr plugin install wg1k/live-sync-panes
+herdr plugin list
+```
+
+Pin a specific tag/branch/commit with `--ref`.
+
+### Keybinding
+
+Manifest keybindings are only picked up when a client **attaches** — a
+running session won't see them after `plugin link`. To bind the keys on a
+live session, add them to `~/.config/herdr/config.toml` and reload:
+
+```toml
+[[keys.command]]
+key = "prefix+a"
+type = "plugin_action"
+command = "live-sync-panes.broadcast"
+description = "broadcast a command to all panes in this tab"
+
+[[keys.command]]
+key = "prefix+y"
+type = "plugin_action"
+command = "live-sync-panes.sync"
+description = "live-sync keystrokes to all panes in this tab"
+```
+
+```bash
+herdr server reload-config
+```
+
+> Note: `plugin_pane` is **not** a valid keybinding `type`. Keys can only
+> target actions, which is why each binding points at an action that opens
+> the corresponding overlay pane.
+
+## Usage
+
+Make sure the tab you're in has more than one pane (split it first):
+
+```bash
+herdr pane split --current --direction right
+herdr pane split --current --direction down
+```
+
+### Broadcast (one-shot)
+
+Open with **`prefix+a`**, or manually:
+
+```bash
+herdr plugin action invoke live-sync-panes.broadcast
+```
+
+```
+Broadcast to 2 pane(s) in tab w2:t1:
+  w2:p1  (/Users/you/project-a)
+  w2:p2  (/Users/you/project-b)
+
+Command to run in all panes:
+```
+
+Type a command and press Enter — it runs in every listed pane at once. Press
+Enter again on an empty prompt to close without doing anything.
+
+### Live sync (continuous)
+
+Open with **`prefix+y`**, or manually:
+
+```bash
+herdr plugin action invoke live-sync-panes.sync
+```
+
+```
+LIVE SYNC — typing here mirrors to 2 pane(s) in tab w2:t1:
+  w2:p1  (/Users/you/project-a)
+  w2:p2  (/Users/you/project-b)
+
+Press Ctrl-] to stop syncing and close.
+```
+
+Everything you type from here on — including Enter and Ctrl-C — is relayed
+to every listed pane as you type it, same as tmux's `synchronize-panes`.
+Press **Ctrl-]** to stop and close the overlay.
+
+## How it works
+
+- `src/lib.ts` has the shared plumbing: `herdr pane list` (JSON) filtered
+  down to the current tab (via `HERDR_TAB_ID`, falling back to the focused
+  pane's tab), excluding this overlay's own pane (`HERDR_PANE_ID`). IO
+  (spawning `herdr`) is separated from pure logic (parsing/filtering), so the
+  logic is unit-tested without a real `herdr` binary — see `test/lib.test.ts`.
+- `src/broadcast.ts` prompts once, then runs `herdr pane run <pane_id>
+  <command>` per target pane (submits the command plus Enter atomically).
+- `src/live.ts` puts its own stdin into raw mode and, per input chunk, calls
+  `herdr pane send-text <pane_id> <text>` for every target pane — with local
+  echo since raw mode has none of its own.
+- `src/open.ts` is the action bridge that opens either overlay pane, since
+  keybindings can only target actions.
+
+## Development
+
+```bash
+npm install       # dev-only deps: typescript, @types/node
+npm run typecheck # tsc --noEmit, strict mode
+npm test          # node --test — pure logic in lib.ts, no herdr binary needed
+```
+
+## Uninstall
+
+```bash
+herdr plugin uninstall live-sync-panes   # if installed from GitHub
+herdr plugin unlink live-sync-panes      # if linked for local development
+```
+
+## License
+
+[MIT](./LICENSE)

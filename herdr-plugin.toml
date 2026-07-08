@@ -1,0 +1,54 @@
+id = "live-sync-panes"
+name = "Live Sync Panes"
+version = "1.0.0"
+min_herdr_version = "0.7.0"
+description = "Broadcast a command, or live-sync keystrokes, to every pane in the current tab"
+platforms = ["macos", "linux"]
+
+# Overlay pane that prompts for a command and runs it in every sibling pane.
+# It runs interactively on a real TTY so the command can be typed.
+# Node >= 23.6 runs .ts files directly (type-stripping), no build step needed.
+[[panes]]
+id = "prompt"
+title = "Broadcast command to panes"
+placement = "overlay"
+command = ["node", "src/broadcast.ts"]
+
+# Overlay pane that mirrors every keystroke typed into it, live, to every
+# sibling pane -- this is the tmux `synchronize-panes` equivalent.
+[[panes]]
+id = "live"
+title = "Live-sync keystrokes to panes"
+placement = "overlay"
+command = ["node", "src/live.ts"]
+
+# Actions open their overlay pane above. Keybindings can only target actions
+# (type = "plugin_action"), not pane entrypoints directly, so these actions
+# are the bridge between a key and its overlay pane.
+[[actions]]
+id = "broadcast"
+title = "Broadcast command to panes"
+contexts = ["pane"]
+command = ["node", "src/open.ts", "prompt"]
+
+[[actions]]
+id = "sync"
+title = "Live-sync keystrokes to panes"
+contexts = ["pane"]
+command = ["node", "src/open.ts", "live"]
+
+# prefix+a = "all panes" (one-shot broadcast). Does not collide with a
+# default binding (prefix+e is already "open scrollback").
+[[keys.command]]
+key = "prefix+a"
+type = "plugin_action"
+command = "live-sync-panes.broadcast"
+description = "broadcast a command to all panes in this tab"
+
+# prefix+y = live keystroke sync (tmux synchronize-panes equivalent).
+# Free letters at last check: d f i m t u y.
+[[keys.command]]
+key = "prefix+y"
+type = "plugin_action"
+command = "live-sync-panes.sync"
+description = "live-sync keystrokes to all panes in this tab"

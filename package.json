@@ -1,0 +1,26 @@
+{
+  "name": "live-sync-panes",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Herdr plugin: broadcast a command, or live-sync keystrokes, to every pane in a tab",
+  "license": "MIT",
+  "author": "wg1k",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/wg1k/live-sync-panes.git"
+  },
+  "homepage": "https://github.com/wg1k/live-sync-panes#readme",
+  "bugs": "https://github.com/wg1k/live-sync-panes/issues",
+  "type": "module",
+  "engines": {
+    "node": ">=23.6.0"
+  },
+  "scripts": {
+    "test": "node --test",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.0"
+  }
+}
