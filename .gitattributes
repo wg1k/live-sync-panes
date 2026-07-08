@@ -1,0 +1,8 @@
+# Normalize line endings to LF regardless of contributor OS/editor config,
+# so diffs stay clean and the commit-msg hook / commitlint see consistent
+# input. Does not touch any local git config -- this only affects how git
+# itself stores and checks out files in this repo.
+* text=auto eol=lf
+
+# Generated, not authored -- exclude from GitHub's language stats and diffs.
+package-lock.json linguist-generated=true -diff

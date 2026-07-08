@@ -1,0 +1,8 @@
+#!/bin/sh
+# Local Conventional Commits check, opt-in only (see CONTRIBUTING.md).
+# Not wired up automatically -- nothing in this repo runs
+# `git config core.hooksPath` for you. Mirrors what CI already enforces
+# (.github/workflows/commitlint.yml); this just catches it before push.
+set -eu
+
+npx --no-install commitlint --edit "$1"

@@ -57,6 +57,27 @@ add a test), pick the type that matches the *user-visible* effect — `fix:`
 if it changes behavior, `test:` only if it's test-only with no behavior
 change.
 
+CI (`.github/workflows/commitlint.yml`) checks every commit in a PR, so a
+bad message is always caught eventually — but if you'd rather find out
+before pushing, there's an **optional** local hook:
+
+```bash
+git config core.hooksPath .githooks
+```
+
+This is a one-time, per-clone opt-in — nothing in this repo runs that
+command for you (no `postinstall` script, nothing automatic). It just
+points git at `.githooks/commit-msg`, which runs the same commitlint check
+CI does. Skip it entirely if you'd rather not touch your local git config;
+CI is the real enforcement either way.
+
+## Line endings
+
+`.gitattributes` normalizes line endings to LF for text files
+(`* text=auto eol=lf`), regardless of a contributor's OS or editor
+settings — this only affects how git stores/checks out files in this repo,
+not any local or global git/editor configuration.
+
 ## Code style
 
 - No external runtime dependencies. If a change seems to need one, raise it
