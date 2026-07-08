@@ -99,27 +99,3 @@ export function resolveTargetTabId(panes: Pane[], hint: TargetTabHint = {}): str
 export function resolveTargets(panes: Pane[], tabId: string, selfPaneId: string | null = null): Pane[] {
   return panes.filter((p) => p.tab_id === tabId && p.pane_id !== selfPaneId);
 }
-
-/**
- * Source id this plugin reports metadata under. `herdr pane report-metadata`
- * requires --source so multiple plugins/agents can each own their own badge
- * on the same pane without clobbering one another.
- */
-export const METADATA_SOURCE = "live-sync-panes";
-
-/**
- * Set a visible status badge on a pane (rendered by Herdr's own UI, not
- * printed as terminal text). Pass `ttlMs` for a badge that auto-clears
- * itself after that many milliseconds (good for one-shot "did something"
- * feedback); omit it for a badge that stays until explicitly cleared.
- */
-export function setPaneStatus(paneId: string, status: string, ttlMs?: number, run: (args: string[]) => HerdrResult = runHerdr): HerdrResult {
-  const args = ["pane", "report-metadata", paneId, "--source", METADATA_SOURCE, "--custom-status", status];
-  if (ttlMs !== undefined) args.push("--ttl-ms", String(ttlMs));
-  return run(args);
-}
-
-/** Clear this plugin's status badge from a pane. */
-export function clearPaneStatus(paneId: string, run: (args: string[]) => HerdrResult = runHerdr): HerdrResult {
-  return run(["pane", "report-metadata", paneId, "--source", METADATA_SOURCE, "--clear-custom-status"]);
-}

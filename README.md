@@ -134,12 +134,8 @@ overlay), so you can see them the whole time:
 Broadcast to 2 pane(s) in tab w2:t1 — command:
 ```
 
-The target panes are badged **"○ target"** for the duration of the prompt.
 Type a command and press Enter — it runs in every one of them at once. Press
 Enter again on an empty prompt to close without doing anything.
-
-Each pane flashes **"→ broadcast"** (success) or **"✗ failed"** in Herdr's
-own UI — not printed terminal text — clearing itself after ~2.5s.
 
 ### Live sync (continuous)
 
@@ -167,31 +163,38 @@ Press Ctrl-] to stop syncing and close.
 > resize it yourself with Herdr's own resize mode (`prefix+r`, arrow keys)
 > — that's you controlling your layout, not this plugin doing it for you.
 
-Every target pane is badged **"⇄ live-sync"** in Herdr's own UI for the
-duration of the session, cleared automatically when you stop. Press
-**`prefix+y` again** to stop (it's a toggle, same as pressing it to start —
-no need to reach for Ctrl-]), or **Ctrl-]** directly from inside the pane.
+Press **`prefix+y` again** to stop (it's a toggle, same as pressing it to
+start — no need to reach for Ctrl-]), or **Ctrl-]** directly from inside the
+pane.
 
 Everything you type from here on — including Enter and Ctrl-C — is relayed
 to every target pane as you type it, same as tmux's `synchronize-panes`.
 This pane does **not** echo what you type: watch the target panes
-themselves to see it land, which is also why nothing here should ever
-change size mid-session.
+themselves to see it land.
+
+> **No visual indicator on target panes.** An earlier version of this plugin
+> tried to badge target panes via `herdr pane report-metadata
+> --custom-status`, matching the same command Herdr's own agent-status
+> sidebar entries use. That badge only renders inside Herdr's sidebar agent
+> panel, which (by design — confirmed by reading Herdr's own source,
+> `src/workspace/aggregate.rs`) only lists panes running a *detected agent*
+> (Claude, Pi, Codex, etc.); a plain shell pane never gets a sidebar row at
+> all, so the badge was silently invisible for the plugin's most common use
+> case. Removed rather than kept as dead code — the split placement (you can
+> already see every target pane on screen) is the actual visual feedback.
 
 ## How it works
 
 - `src/lib.ts` has the shared plumbing: `herdr pane list` (JSON) filtered
   down to the current tab (via `HERDR_TAB_ID`, falling back to the focused
-  pane's tab), excluding this overlay's own pane (`HERDR_PANE_ID`); and pane
-  status badges via `herdr pane report-metadata --custom-status` (optionally
-  with `--ttl-ms` for a self-clearing flash). IO (spawning `herdr`) is
-  separated from pure logic (parsing/filtering), so the logic is
-  unit-tested without a real `herdr` binary — see `test/lib.test.ts`.
+  pane's tab), excluding this overlay's own pane (`HERDR_PANE_ID`). IO
+  (spawning `herdr`) is separated from pure logic (parsing/filtering), so the
+  logic is unit-tested without a real `herdr` binary — see `test/lib.test.ts`.
 - `src/broadcast.ts` prompts once, then runs `herdr pane run <pane_id>
   <command>` per target pane (submits the command plus Enter atomically).
 - `src/live.ts` puts its own stdin into raw mode and, per input chunk, calls
-  `herdr pane send-text <pane_id> <text>` for every target pane — with local
-  echo since raw mode has none of its own.
+  `herdr pane send-text <pane_id> <text>` for every target pane, with no
+  local echo of its own (see the note under Live sync above for why).
 - `src/open.ts` is the action bridge that opens either overlay pane, since
   keybindings can only target actions.
 - `bin/run` is the runtime shim every command in `herdr-plugin.toml` goes

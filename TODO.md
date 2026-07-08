@@ -67,9 +67,6 @@ properly versioned, publicly installable plugin.
 
 ## Open design questions (not urgent, worth deciding eventually)
 
-- [ ] Should broadcast's target-pane badge duration (`TARGET_BADGE_TTL_MS`,
-      currently 60s) be user-configurable via `herdr-plugin.toml`'s plugin
-      config, rather than a hardcoded constant?
 - [ ] Should the live-sync auto-shrink amount be configurable, for users on
       very narrow terminals where even the enforced minimum feels large?
 - [ ] Bun compatibility is implemented (`bin/run` auto-detects it) but never

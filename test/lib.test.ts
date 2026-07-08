@@ -1,16 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import {
-  clearPaneStatus,
-  listPanes,
-  METADATA_SOURCE,
-  parsePaneListPayload,
-  resolveTargetTabId,
-  resolveTargets,
-  runHerdr,
-  setPaneStatus,
-  type Pane,
-} from "../src/lib.ts";
+import { listPanes, parsePaneListPayload, resolveTargetTabId, resolveTargets, runHerdr, type Pane } from "../src/lib.ts";
 
 const paneA: Pane = { pane_id: "wN:p1", tab_id: "wN:t1", cwd: "/a" };
 const paneB: Pane = { pane_id: "wN:p2", tab_id: "wN:t1", cwd: "/b" };
@@ -57,48 +47,6 @@ test("resolveTargets keeps only same-tab panes, excluding self", () => {
 test("resolveTargets returns everyone in the tab when selfPaneId is null", () => {
   const targets = resolveTargets([paneA, paneB, paneOtherTab], "wN:t1", null);
   assert.deepEqual(targets, [paneA, paneB]);
-});
-
-test("setPaneStatus builds a report-metadata command with --source and --custom-status", () => {
-  let capturedArgs: string[] = [];
-  setPaneStatus("wN:p2", "⇄ live-sync", undefined, (args) => {
-    capturedArgs = args;
-    return { status: 0, stdout: "", stderr: "" };
-  });
-  assert.deepEqual(capturedArgs, [
-    "pane",
-    "report-metadata",
-    "wN:p2",
-    "--source",
-    METADATA_SOURCE,
-    "--custom-status",
-    "⇄ live-sync",
-  ]);
-});
-
-test("setPaneStatus appends --ttl-ms when given a TTL", () => {
-  let capturedArgs: string[] = [];
-  setPaneStatus("wN:p2", "→ broadcast", 2500, (args) => {
-    capturedArgs = args;
-    return { status: 0, stdout: "", stderr: "" };
-  });
-  assert.deepEqual(capturedArgs.slice(-2), ["--ttl-ms", "2500"]);
-});
-
-test("clearPaneStatus builds a report-metadata command with --clear-custom-status", () => {
-  let capturedArgs: string[] = [];
-  clearPaneStatus("wN:p2", (args) => {
-    capturedArgs = args;
-    return { status: 0, stdout: "", stderr: "" };
-  });
-  assert.deepEqual(capturedArgs, [
-    "pane",
-    "report-metadata",
-    "wN:p2",
-    "--source",
-    METADATA_SOURCE,
-    "--clear-custom-status",
-  ]);
 });
 
 test("runHerdr maps a successful spawn result", () => {
