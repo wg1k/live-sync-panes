@@ -9,14 +9,18 @@
 // instead, and it fans every keystroke out live via `herdr pane send-text`.
 
 import {
+  clearPaneStatus,
   formatPaneLabel,
   listPanes,
   resolveTargetTabId,
   resolveTargets,
   runHerdr,
+  setPaneStatus,
   SELF_PANE_ID,
   type Pane,
 } from "./lib.ts";
+
+const SYNC_STATUS = "⇄ live-sync";
 
 // Ctrl-] (0x1d) ends the session. Chosen because it's not used by shells or
 // editors in normal operation (historically the telnet escape character).
@@ -73,21 +77,35 @@ async function main(): Promise<void> {
   for (const p of targets) console.log(formatPaneLabel(p));
   console.log("\nPress Ctrl-] to stop syncing and close.\n");
 
+  // Badge target panes in Herdr's own UI for the duration of the session,
+  // instead of only listing them as plain text in this overlay. Best-effort:
+  // a badge that fails to set/clear doesn't block syncing.
+  for (const p of targets) setPaneStatus(p.pane_id, SYNC_STATUS);
+  const clearBadges = () => {
+    for (const p of targets) clearPaneStatus(p.pane_id);
+  };
+  process.on("exit", clearBadges);
+
   process.stdin.setRawMode(true);
   process.stdin.resume();
 
-  await new Promise<void>((resolve) => {
-    process.stdin.on("data", (chunk: Buffer) => {
-      if (chunk.includes(END_BYTE)) {
-        resolve();
-        return;
-      }
-      relayChunk(chunk, targets);
+  try {
+    await new Promise<void>((resolve) => {
+      process.stdin.on("data", (chunk: Buffer) => {
+        if (chunk.includes(END_BYTE)) {
+          resolve();
+          return;
+        }
+        relayChunk(chunk, targets);
+      });
     });
-  });
+  } finally {
+    process.stdin.setRawMode(false);
+    process.stdin.pause();
+    clearBadges();
+    process.off("exit", clearBadges);
+  }
 
-  process.stdin.setRawMode(false);
-  process.stdin.pause();
   console.log("\n\nlive-sync-panes: sync stopped.");
 }
 

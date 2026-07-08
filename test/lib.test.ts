@@ -1,12 +1,15 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  clearPaneStatus,
   formatPaneLabel,
   listPanes,
+  METADATA_SOURCE,
   parsePaneListPayload,
   resolveTargetTabId,
   resolveTargets,
   runHerdr,
+  setPaneStatus,
   type Pane,
 } from "../src/lib.ts";
 
@@ -63,6 +66,48 @@ test("formatPaneLabel includes cwd when present", () => {
 
 test("formatPaneLabel omits the parens when cwd is missing", () => {
   assert.equal(formatPaneLabel({ pane_id: "wN:p9", tab_id: "wN:t1" }), "  wN:p9");
+});
+
+test("setPaneStatus builds a report-metadata command with --source and --custom-status", () => {
+  let capturedArgs: string[] = [];
+  setPaneStatus("wN:p2", "⇄ live-sync", undefined, (args) => {
+    capturedArgs = args;
+    return { status: 0, stdout: "", stderr: "" };
+  });
+  assert.deepEqual(capturedArgs, [
+    "pane",
+    "report-metadata",
+    "wN:p2",
+    "--source",
+    METADATA_SOURCE,
+    "--custom-status",
+    "⇄ live-sync",
+  ]);
+});
+
+test("setPaneStatus appends --ttl-ms when given a TTL", () => {
+  let capturedArgs: string[] = [];
+  setPaneStatus("wN:p2", "→ broadcast", 2500, (args) => {
+    capturedArgs = args;
+    return { status: 0, stdout: "", stderr: "" };
+  });
+  assert.deepEqual(capturedArgs.slice(-2), ["--ttl-ms", "2500"]);
+});
+
+test("clearPaneStatus builds a report-metadata command with --clear-custom-status", () => {
+  let capturedArgs: string[] = [];
+  clearPaneStatus("wN:p2", (args) => {
+    capturedArgs = args;
+    return { status: 0, stdout: "", stderr: "" };
+  });
+  assert.deepEqual(capturedArgs, [
+    "pane",
+    "report-metadata",
+    "wN:p2",
+    "--source",
+    METADATA_SOURCE,
+    "--clear-custom-status",
+  ]);
 });
 
 test("runHerdr maps a successful spawn result", () => {

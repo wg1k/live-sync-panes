@@ -12,8 +12,13 @@ import {
   resolveTargetTabId,
   resolveTargets,
   runHerdr,
+  setPaneStatus,
   SELF_PANE_ID,
 } from "./lib.ts";
+
+// Auto-clearing flash badge, milliseconds. No need to track/clear it
+// ourselves since this is a one-shot action, not a session.
+const BROADCAST_BADGE_TTL_MS = 2500;
 
 function prompt(question: string): Promise<string> {
   const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
@@ -72,6 +77,8 @@ async function main(): Promise<void> {
       failures.push({ paneId: p.pane_id, reason });
     } else {
       ok += 1;
+      // Flash a badge in Herdr's UI on the pane itself; self-clears via TTL.
+      setPaneStatus(p.pane_id, "→ broadcast", BROADCAST_BADGE_TTL_MS);
     }
   }
 

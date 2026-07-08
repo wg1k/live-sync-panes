@@ -118,6 +118,10 @@ Command to run in all panes:
 Type a command and press Enter — it runs in every listed pane at once. Press
 Enter again on an empty prompt to close without doing anything.
 
+Each pane that ran the command successfully gets a **"→ broadcast" badge** in
+Herdr's own UI (its border/tab, not printed terminal text) that clears itself
+after ~2.5s.
+
 ### Live sync (continuous)
 
 Open with **`prefix+y`**, or manually:
@@ -138,13 +142,18 @@ Everything you type from here on — including Enter and Ctrl-C — is relayed
 to every listed pane as you type it, same as tmux's `synchronize-panes`.
 Press **Ctrl-]** to stop and close the overlay.
 
+Every target pane also gets an **"⇄ live-sync" badge** in Herdr's own UI for
+the duration of the session, cleared automatically when you stop.
+
 ## How it works
 
 - `src/lib.ts` has the shared plumbing: `herdr pane list` (JSON) filtered
   down to the current tab (via `HERDR_TAB_ID`, falling back to the focused
-  pane's tab), excluding this overlay's own pane (`HERDR_PANE_ID`). IO
-  (spawning `herdr`) is separated from pure logic (parsing/filtering), so the
-  logic is unit-tested without a real `herdr` binary — see `test/lib.test.ts`.
+  pane's tab), excluding this overlay's own pane (`HERDR_PANE_ID`); and pane
+  status badges via `herdr pane report-metadata --custom-status` (optionally
+  with `--ttl-ms` for a self-clearing flash). IO (spawning `herdr`) is
+  separated from pure logic (parsing/filtering), so the logic is
+  unit-tested without a real `herdr` binary — see `test/lib.test.ts`.
 - `src/broadcast.ts` prompts once, then runs `herdr pane run <pane_id>
   <command>` per target pane (submits the command plus Enter atomically).
 - `src/live.ts` puts its own stdin into raw mode and, per input chunk, calls
