@@ -102,4 +102,17 @@ if (res.status !== 0) {
   process.stderr.write(res.stderr || "");
   process.exit(res.status ?? 1);
 }
+
+// live-sync doesn't echo anything (see live.ts) -- the target panes are the
+// whole point, this one just needs to exist to capture keystrokes. Shrink
+// it out of the way by growing the invoking pane into its space. Herdr
+// itself enforces a minimum pane width no matter how large --amount is
+// (verified empirically: requesting 0.45 up to 0.8 all land on the same
+// floor), so this can't collapse the pane to nothing or misbehave on a
+// narrower screen -- it just claims back as much space as Herdr allows.
+// Not done for "prompt": that one needs to stay readable to type a command.
+if (requested === "live" && SELF_PANE_ID) {
+  runHerdr(["pane", "resize", "--pane", SELF_PANE_ID, "--direction", "right", "--amount", "0.49"]);
+}
+
 process.exit(0);
