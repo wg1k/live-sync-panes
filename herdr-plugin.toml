@@ -7,12 +7,13 @@ platforms = ["macos", "linux"]
 
 # Overlay pane that prompts for a command and runs it in every sibling pane.
 # It runs interactively on a real TTY so the command can be typed.
-# Node >= 23.6 runs .ts files directly (type-stripping), no build step needed.
+# bin/run picks Bun if it's on PATH, else Node >= 23.6 -- both run .ts files
+# directly (no build step). Override with LIVE_SYNC_PANES_RUNTIME=node|bun.
 [[panes]]
 id = "prompt"
 title = "Broadcast command to panes"
 placement = "overlay"
-command = ["node", "src/broadcast.ts"]
+command = ["./bin/run", "src/broadcast.ts"]
 
 # Overlay pane that mirrors every keystroke typed into it, live, to every
 # sibling pane -- this is the tmux `synchronize-panes` equivalent.
@@ -20,7 +21,7 @@ command = ["node", "src/broadcast.ts"]
 id = "live"
 title = "Live-sync keystrokes to panes"
 placement = "overlay"
-command = ["node", "src/live.ts"]
+command = ["./bin/run", "src/live.ts"]
 
 # Actions open their overlay pane above. Keybindings can only target actions
 # (type = "plugin_action"), not pane entrypoints directly, so these actions
@@ -29,13 +30,13 @@ command = ["node", "src/live.ts"]
 id = "broadcast"
 title = "Broadcast command to panes"
 contexts = ["pane"]
-command = ["node", "src/open.ts", "prompt"]
+command = ["./bin/run", "src/open.ts", "prompt"]
 
 [[actions]]
 id = "sync"
 title = "Live-sync keystrokes to panes"
 contexts = ["pane"]
-command = ["node", "src/open.ts", "live"]
+command = ["./bin/run", "src/open.ts", "live"]
 
 # prefix+a = "all panes" (one-shot broadcast). Does not collide with a
 # default binding (prefix+e is already "open scrollback").

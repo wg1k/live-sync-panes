@@ -1,0 +1,23 @@
+#!/bin/sh
+# Runtime shim so herdr-plugin.toml doesn't have to hardcode one JS runtime.
+#
+# Prefers Bun if it's on PATH (faster startup, no separate typecheck-only
+# devDependency install needed to just run the plugin), falling back to
+# Node (>= 23.6, for native TypeScript type-stripping). Both run src/*.ts
+# directly with no build step.
+#
+# Force Node even when Bun is installed:
+#   LIVE_SYNC_PANES_RUNTIME=node herdr plugin link .
+set -eu
+
+runtime="${LIVE_SYNC_PANES_RUNTIME:-}"
+
+if [ -z "$runtime" ]; then
+  if command -v bun >/dev/null 2>&1; then
+    runtime=bun
+  else
+    runtime=node
+  fi
+fi
+
+exec "$runtime" "$@"

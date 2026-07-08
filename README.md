@@ -16,19 +16,29 @@ pane in a tab at once:
 > a companion pane to type into instead, which fans every keystroke out via
 > `herdr pane send-text` as it arrives.
 
-## Requirements
+## Requirements (to run the plugin)
 
 - Herdr **>= 0.7.0** (the `herdr plugin` command must exist).
-- Node.js **>= 23.6** on `PATH`. The plugin's TypeScript sources
-  (`src/*.ts`) run directly — Node strips the types itself at startup, no
-  build step or bundler. Zero runtime dependencies.
+- **One** JS runtime on `PATH` — either works, no configuration needed:
+  - **Bun** (any recent version), or
+  - **Node.js >= 23.6**.
 
-Check your version:
+The plugin's TypeScript sources (`src/*.ts`) run directly on either runtime —
+no build step, no bundler, and no npm install required just to run it.
+`bin/run` (used by every command in `herdr-plugin.toml`) auto-detects Bun
+first and falls back to Node; force one explicitly with
+`LIVE_SYNC_PANES_RUNTIME=node` or `=bun`.
+
+Check what you have:
 
 ```bash
 herdr --version
-node --version
+bun --version || node --version
 ```
+
+> Installing and *contributing to* the plugin (typecheck, tests) is a
+> separate, Node+npm-only step — see [Development](#development) below. You
+> don't need npm at all just to use the plugin day to day.
 
 ## Install
 
@@ -142,8 +152,13 @@ Press **Ctrl-]** to stop and close the overlay.
   echo since raw mode has none of its own.
 - `src/open.ts` is the action bridge that opens either overlay pane, since
   keybindings can only target actions.
+- `bin/run` is the runtime shim every command in `herdr-plugin.toml` goes
+  through: it execs Bun if found on `PATH`, else Node.
 
 ## Development
+
+Typecheck and tests are Node+npm-only tooling, independent of which runtime
+end users run the plugin with:
 
 ```bash
 npm install       # dev-only deps: typescript, @types/node

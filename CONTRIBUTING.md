@@ -3,7 +3,8 @@
 ## Requirements
 
 - Herdr **>= 0.7.0**
-- Node.js **>= 23.6** (runs `src/*.ts` directly, no build step)
+- Node.js **>= 23.6** (contributing needs npm for `tsc`/tests, even though
+  end users can run the plugin with Bun instead — see the main README)
 
 ## Setup
 
