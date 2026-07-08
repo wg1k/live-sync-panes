@@ -17,9 +17,9 @@ properly versioned, publicly installable plugin.
       from commit types since the last tag (`fix:` -> patch, `feat:` ->
       minor, `feat!:`/`BREAKING CHANGE:` -> major) instead of a human
       re-deciding it by memory every release.
-- [ ] Consider enforcing this in CI (e.g. a commitlint job on PRs) once
-      there are outside contributors, so a wrongly-typed commit is caught
-      before merge rather than silently producing a wrong version bump.
+- [x] Enforced in CI: `.github/workflows/commitlint.yml` runs commitlint
+      against every commit in a PR's range on `pull_request`, so a
+      wrongly-typed commit is caught before merge.
 
 ## Releases and tagging
 
